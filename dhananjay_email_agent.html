@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dhananjay's Mail Agent</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Nunito+Sans:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --ink:#18120c;--ink2:#3d3228;--ink3:#7a6a5a;--ink4:#b0a090;
+    --amber:#c47c1a;--amber-lt:#fdf6ea;--amber-md:#f0c976;--amber-dk:#8a5210;
+    --paper:#fdfaf5;--card:#ffffff;--border:#e8ddd0;--border2:#d0c4b0;
+    --teal:#0e6e5c;--teal-lt:#e8f5f1;
+    --danger:#c0392b;--success:#0e6e5c;
+    --shadow:0 2px 12px rgba(60,40,10,0.07);
+    --r:10px;--r-sm:6px;
+  }
+  @media(prefers-color-scheme:dark){
+    :root{
+      --ink:#f0e8d8;--ink2:#d4c4a8;--ink3:#8a7a68;--ink4:#5a4a38;
+      --amber:#e8a040;--amber-lt:#2a1e08;--amber-md:#704810;--amber-dk:#f0c060;
+      --paper:#1a1208;--card:#221a0e;--border:#3a2e1e;--border2:#4a3e2e;
+      --teal:#3abfa0;--teal-lt:#0a2018;
+      --shadow:0 2px 12px rgba(0,0,0,0.3);
+    }
+  }
+
+  body{background:var(--paper);font-family:'Nunito Sans',sans-serif;color:var(--ink);min-height:100vh}
+
+  .container{max-width:780px;margin:0 auto;padding:2rem 1.5rem 4rem}
+
+  /* Header */
+  .header{display:flex;align-items:center;gap:1rem;margin-bottom:2rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border)}
+  .avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--amber),#e89030);display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:17px;color:#fff;flex-shrink:0}
+  .header-text h1{font-family:'DM Serif Display',serif;font-size:22px;color:var(--ink);line-height:1.1}
+  .header-text p{font-size:12px;color:var(--ink3);margin-top:2px;font-family:'DM Mono',monospace}
+  .model-badge{margin-left:auto;background:var(--amber-lt);border:0.5px solid var(--amber-md);color:var(--amber-dk);border-radius:20px;padding:4px 12px;font-size:11px;font-family:'DM Mono',monospace;white-space:nowrap}
+
+  /* Layout */
+  .layout{display:grid;grid-template-columns:1fr 1.3fr;gap:1.5rem;align-items:start}
+  @media(max-width:600px){.layout{grid-template-columns:1fr}}
+
+  /* Form Panel */
+  .panel{background:var(--card);border:0.5px solid var(--border);border-radius:var(--r);padding:1.4rem;box-shadow:var(--shadow)}
+  .panel-title{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);font-family:'DM Mono',monospace;font-weight:500;margin-bottom:1rem}
+
+  .field{margin-bottom:1rem}
+  label{display:block;font-size:12px;font-weight:600;color:var(--ink2);margin-bottom:.35rem}
+  input[type=text],select,textarea{
+    width:100%;background:var(--paper);border:0.5px solid var(--border2);border-radius:var(--r-sm);
+    padding:.55rem .75rem;font-size:13px;color:var(--ink);font-family:'Nunito Sans',sans-serif;
+    outline:none;transition:border-color .2s
+  }
+  input[type=text]:focus,select:focus,textarea:focus{border-color:var(--amber)}
+  textarea{resize:vertical;min-height:80px;line-height:1.5}
+  select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238a7a68' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .75rem center;padding-right:2rem}
+
+  .tone-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+  .tone-opt{position:relative}
+  .tone-opt input{position:absolute;opacity:0;width:0;height:0}
+  .tone-opt label{
+    display:block;text-align:center;padding:.45rem .5rem;border:0.5px solid var(--border2);
+    border-radius:var(--r-sm);font-size:12px;font-weight:600;cursor:pointer;
+    color:var(--ink3);transition:all .2s;background:var(--paper)
+  }
+  .tone-opt input:checked + label{border-color:var(--amber);background:var(--amber-lt);color:var(--amber-dk)}
+
+  .gen-btn{
+    width:100%;padding:.75rem;background:var(--amber);color:#fff;border:none;
+    border-radius:var(--r-sm);font-size:14px;font-weight:600;font-family:'Nunito Sans',sans-serif;
+    cursor:pointer;transition:all .2s;margin-top:.5rem;letter-spacing:.02em
+  }
+  .gen-btn:hover{background:var(--amber-dk);transform:translateY(-1px)}
+  .gen-btn:active{transform:translateY(0)}
+  .gen-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+  /* Output Panel */
+  .output-panel{display:flex;flex-direction:column;gap:1rem}
+
+  .email-card{background:var(--card);border:0.5px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+  .email-header{padding:.85rem 1.2rem;border-bottom:0.5px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+  .email-meta{display:flex;flex-direction:column;gap:3px}
+  .meta-row{display:flex;align-items:center;gap:.5rem}
+  .meta-label{font-size:11px;color:var(--ink4);font-family:'DM Mono',monospace;width:52px;flex-shrink:0}
+  .meta-val{font-size:13px;color:var(--ink2)}
+  .meta-val.subject{font-weight:600;color:var(--ink)}
+  .email-actions{display:flex;gap:.5rem;flex-shrink:0}
+  .action-btn{
+    padding:.35rem .75rem;border:0.5px solid var(--border2);border-radius:var(--r-sm);
+    font-size:12px;font-weight:600;cursor:pointer;background:var(--paper);color:var(--ink2);
+    font-family:'Nunito Sans',sans-serif;transition:all .15s;white-space:nowrap
+  }
+  .action-btn:hover{border-color:var(--amber);color:var(--amber);background:var(--amber-lt)}
+  .action-btn.primary{background:var(--teal-lt);border-color:var(--teal);color:var(--teal)}
+  .action-btn.primary:hover{background:var(--teal);color:#fff}
+
+  .email-body{padding:1.2rem;font-size:14px;line-height:1.75;color:var(--ink2);white-space:pre-wrap;font-family:'Nunito Sans',sans-serif}
+
+  /* States */
+  .empty-state{background:var(--card);border:0.5px dashed var(--border2);border-radius:var(--r);padding:3rem 1.5rem;text-align:center}
+  .empty-icon{font-size:32px;margin-bottom:1rem;opacity:.4}
+  .empty-title{font-family:'DM Serif Display',serif;font-size:17px;color:var(--ink3);margin-bottom:.4rem}
+  .empty-sub{font-size:13px;color:var(--ink4);line-height:1.5}
+
+  .loading-card{background:var(--card);border:0.5px solid var(--border);border-radius:var(--r);padding:2rem;text-align:center;box-shadow:var(--shadow)}
+  .spinner{width:28px;height:28px;border:2.5px solid var(--border);border-top-color:var(--amber);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 1rem}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading-text{font-size:13px;color:var(--ink3);font-family:'DM Mono',monospace}
+  .loading-dot{display:inline-block;animation:pulse 1.2s ease-in-out infinite}
+  .loading-dot:nth-child(2){animation-delay:.2s}
+  .loading-dot:nth-child(3){animation-delay:.4s}
+  @keyframes pulse{0%,80%,100%{opacity:.3}40%{opacity:1}}
+
+  .error-card{background:var(--card);border:0.5px solid #f5c6c6;border-radius:var(--r);padding:1rem 1.2rem;color:var(--danger);font-size:13px;display:flex;gap:.6rem;align-items:flex-start}
+
+  /* Variants tab */
+  .variants-bar{display:flex;gap:.5rem;background:var(--card);border:0.5px solid var(--border);border-radius:var(--r-sm);padding:.4rem;box-shadow:var(--shadow)}
+  .var-tab{flex:1;text-align:center;padding:.4rem;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink3);transition:all .15s}
+  .var-tab.active{background:var(--amber);color:#fff}
+
+  /* History */
+  .history-section{margin-top:1.5rem}
+  .history-title{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink4);font-family:'DM Mono',monospace;margin-bottom:.6rem}
+  .history-item{background:var(--card);border:0.5px solid var(--border);border-radius:var(--r-sm);padding:.65rem .9rem;margin-bottom:.4rem;cursor:pointer;transition:border-color .15s;display:flex;justify-content:space-between;align-items:center}
+  .history-item:hover{border-color:var(--amber)}
+  .hist-to{font-size:13px;font-weight:600;color:var(--ink2)}
+  .hist-sub{font-size:11px;color:var(--ink3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px}
+  .hist-time{font-size:10px;color:var(--ink4);font-family:'DM Mono',monospace;flex-shrink:0}
+
+  /* Toast */
+  .toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(4rem);background:var(--ink);color:var(--paper);padding:.6rem 1.2rem;border-radius:20px;font-size:13px;font-weight:600;transition:transform .3s ease;z-index:999;pointer-events:none}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+
+  .char-count{font-size:11px;color:var(--ink4);text-align:right;margin-top:.25rem;font-family:'DM Mono',monospace}
+  .hint{font-size:11px;color:var(--ink4);margin-top:.3rem;line-height:1.4;font-style:italic}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="header">
+    <div class="avatar">DS</div>
+    <div class="header-text">
+      <h1>Dhananjay's Mail Agent</h1>
+      <p>Writes with warmth · Sounds like you · Every time</p>
+    </div>
+    <div class="model-badge">Claude Sonnet 4</div>
+  </div>
+
+  <div class="layout">
+
+    <!-- Form Panel -->
+    <div class="panel">
+      <div class="panel-title">Compose Context</div>
+
+      <div class="field">
+        <label>Recipient name</label>
+        <input type="text" id="recipient" placeholder="e.g. Priya, Rahul, Sarah">
+      </div>
+
+      <div class="field">
+        <label>Their role / relationship</label>
+        <input type="text" id="role" placeholder="e.g. Hiring Manager, Team Lead, Client">
+      </div>
+
+      <div class="field">
+        <label>Purpose of this email</label>
+        <select id="purpose">
+          <option value="">— Select —</option>
+          <option value="job_application">Job application / interest in a role</option>
+          <option value="follow_up">Follow up after interview / meeting</option>
+          <option value="thank_you">Thank you / appreciation</option>
+          <option value="introduction">Introduction / networking</option>
+          <option value="request">Request for help / favour</option>
+          <option value="update">Status update / progress report</option>
+          <option value="feedback">Giving or requesting feedback</option>
+          <option value="decline">Politely declining something</option>
+          <option value="reconnect">Reconnecting with someone</option>
+          <option value="other">Other — I'll explain below</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Key points / context</label>
+        <textarea id="context" placeholder="What happened, what you want to say, any specific details the email should include…"></textarea>
+        <div class="char-count" id="ctx-count">0 / 600</div>
+      </div>
+
+      <div class="field">
+        <label>Tone</label>
+        <div class="tone-grid">
+          <div class="tone-opt"><input type="radio" name="tone" id="t1" value="warm_professional" checked><label for="t1">Warm & Professional</label></div>
+          <div class="tone-opt"><input type="radio" name="tone" id="t2" value="concise"><label for="t2">Brief & Direct</label></div>
+          <div class="tone-opt"><input type="radio" name="tone" id="t3" value="heartfelt"><label for="t3">Heartfelt</label></div>
+          <div class="tone-opt"><input type="radio" name="tone" id="t4" value="assertive"><label for="t4">Confident & Clear</label></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Generate <span style="font-weight:400;color:var(--ink3)">— how many versions?</span></label>
+        <select id="variants">
+          <option value="1">1 version</option>
+          <option value="2" selected>2 versions</option>
+          <option value="3">3 versions</option>
+        </select>
+        <p class="hint">Multiple versions let you pick the one that feels most like you</p>
+      </div>
+
+      <button class="gen-btn" id="genBtn" onclick="generateEmail()">✦ Write the email</button>
+    </div>
+
+    <!-- Output Panel -->
+    <div class="output-panel" id="outputPanel">
+      <div class="empty-state">
+        <div class="empty-icon">✉</div>
+        <div class="empty-title">Ready when you are</div>
+        <div class="empty-sub">Fill in the context on the left and I'll write an email that sounds like <em>you</em> — genuine, warm, and human.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="history-section" id="historySection" style="display:none">
+    <div class="history-title">Recent emails</div>
+    <div id="historyList"></div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SYSTEM_PROMPT = `You are Dhananjay Sonar's personal email writing assistant. Dhananjay is a Test Automation Engineer and Subject Matter Expert in QA with 16+ years of experience, currently based in Pune, Maharashtra.
+
+His personality and character:
+- Principled, thoughtful, and relationship-first in all professional dealings
+- Warm but not gushing — genuine care expressed through substance, not flattery
+- Mentors freely; shares knowledge without expectation of return
+- Methodical and precise in his thinking, but not cold or robotic
+- Has earned trust over long careers at companies like Precisely (8 years) and Datamatics
+- Goes deep rather than wide; values long-term relationships over transactional ones
+- Has faced real adversity and come through it — his emails carry a quiet resilience
+- Never sounds corporate, templated, or "AI-written"
+- Signs off as "Dhananjay" (not "Warm regards, Dhananjay Sonar" unless it's very formal)
+
+Writing style rules:
+- Open naturally, not with "I hope this email finds you well" or similar clichés
+- Get to the point within the first 2 sentences but with warmth, not abruptness
+- Use short, clear sentences. Occasional longer ones for nuance are fine
+- Sound like a real human wrote this — vary sentence rhythm, use natural connectors
+- Never use bullet points in the email body unless explicitly asked
+- Subject line: specific, relevant, never generic ("Following up" alone is not acceptable)
+- Close warmly but not effusively — he's genuine, not performative
+- Keep it appropriately concise — say what needs to be said, then stop
+- No hollow phrases like "please don't hesitate to reach out", "as per my last email", "I wanted to circle back"
+
+Output format — return ONLY valid JSON, no markdown, no explanation:
+{
+  "subject": "...",
+  "body": "..."
+}`;
+
+let history = JSON.parse(localStorage.getItem('ds_mail_history') || '[]');
+let currentEmails = [];
+let activeVariant = 0;
+
+// Char count
+document.getElementById('context').addEventListener('input', function(){
+  const len = this.value.length;
+  const el = document.getElementById('ctx-count');
+  el.textContent = len + ' / 600';
+  el.style.color = len > 550 ? '#c0392b' : 'var(--ink4)';
+  if(len > 600) this.value = this.value.slice(0,600);
+});
+
+async function generateEmail(){
+  const recipient = document.getElementById('recipient').value.trim();
+  const role = document.getElementById('role').value.trim();
+  const purpose = document.getElementById('purpose').value;
+  const context = document.getElementById('context').value.trim();
+  const tone = document.querySelector('input[name=tone]:checked').value;
+  const variants = parseInt(document.getElementById('variants').value);
+
+  if(!recipient){ showToast('Add the recipient name'); return; }
+  if(!purpose){ showToast('Select the email purpose'); return; }
+  if(!context){ showToast('Add some context or key points'); return; }
+
+  const btn = document.getElementById('genBtn');
+  btn.disabled = true;
+  btn.textContent = 'Writing…';
+
+  showLoading();
+
+  const toneMap = {
+    warm_professional: 'warm and professional — collegial but substantive',
+    concise: 'brief and direct — gets to the point fast while remaining respectful',
+    heartfelt: 'heartfelt and personal — genuine emotion without being over the top',
+    assertive: 'confident and clear — states position/ask without hedging'
+  };
+
+  const purposeMap = {
+    job_application:'expressing interest in a role / job application',
+    follow_up:'following up after an interview or meeting',
+    thank_you:'thanking someone genuinely',
+    introduction:'introducing himself or reaching out to network',
+    request:'making a request or asking for a favour',
+    update:'sharing a status update or progress',
+    feedback:'giving or requesting feedback',
+    decline:'politely declining something',
+    reconnect:'reconnecting with someone after a gap',
+    other:'as described in the context'
+  };
+
+  const userPrompt = `Write ${variants === 1 ? 'one version' : variants + ' distinct versions'} of an email from Dhananjay to ${recipient}${role ? ' (' + role + ')' : ''}.
+
+Purpose: ${purposeMap[purpose] || purpose}
+Tone: ${toneMap[tone]}
+Key context and points to cover:
+${context}
+
+${variants > 1 ? `Return JSON with key "emails" as an array of ${variants} objects, each with "subject" and "body". Each version should feel meaningfully different — not just word-swaps.` : 'Return a single JSON object with "subject" and "body".'}`;
+
+  try {
+    const calls = [];
+    if(variants === 1){
+      calls.push(callAPI(userPrompt));
+    } else {
+      for(let i = 0; i < variants; i++){
+        calls.push(callAPI(userPrompt + (i > 0 ? `\n\nThis is version ${i+1} — make it distinctly different from version 1 in structure or approach.` : '')));
+      }
+    }
+
+    const results = await Promise.all(calls);
+    const emails = results.map(r => parseEmail(r)).filter(Boolean);
+
+    if(emails.length === 0) throw new Error('Could not parse the generated email. Please try again.');
+
+    currentEmails = emails;
+    activeVariant = 0;
+    showEmails(emails, {to: recipient + (role ? ` · ${role}` : ''), purpose});
+
+    // Save to history
+    const entry = { id: Date.now(), to: recipient, role, subject: emails[0].subject, time: new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}), emails };
+    history.unshift(entry);
+    if(history.length > 8) history = history.slice(0,8);
+    localStorage.setItem('ds_mail_history', JSON.stringify(history));
+    renderHistory();
+
+  } catch(err){
+    showError(err.message || 'Something went wrong. Please try again.');
+  }
+
+  btn.disabled = false;
+  btn.textContent = '✦ Write the email';
+}
+
+async function callAPI(userPrompt){
+  const resp = await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:1000,
+      system: SYSTEM_PROMPT,
+      messages:[{role:'user',content:userPrompt}]
+    })
+  });
+  if(!resp.ok){ const e = await resp.json(); throw new Error(e.error?.message || 'API error ' + resp.status); }
+  const data = await resp.json();
+  return data.content.map(b => b.text||'').join('');
+}
+
+function parseEmail(raw){
+  try {
+    const cleaned = raw.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(cleaned);
+    if(parsed.emails) return parsed.emails[0]; // fallback
+    if(parsed.subject && parsed.body) return parsed;
+    return null;
+  } catch {
+    // Try to extract JSON object
+    const match = raw.match(/\{[\s\S]*"subject"[\s\S]*"body"[\s\S]*\}/);
+    if(match){ try{ return JSON.parse(match[0]); }catch{} }
+    return null;
+  }
+}
+
+function showLoading(){
+  document.getElementById('outputPanel').innerHTML = `
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <div class="loading-text">Writing your email<span class="loading-dot">.</span><span class="loading-dot">.</span><span class="loading-dot">.</span></div>
+    </div>`;
+}
+
+function showError(msg){
+  document.getElementById('outputPanel').innerHTML = `
+    <div class="error-card">
+      <span style="font-size:16px;flex-shrink:0">⚠</span>
+      <span>${msg}</span>
+    </div>`;
+}
+
+function showEmails(emails, meta){
+  const panel = document.getElementById('outputPanel');
+  let html = '';
+
+  if(emails.length > 1){
+    html += `<div class="variants-bar">`;
+    emails.forEach((e,i) => {
+      html += `<div class="var-tab ${i===0?'active':''}" onclick="switchVariant(${i})" id="vtab${i}">Version ${i+1}</div>`;
+    });
+    html += `</div>`;
+  }
+
+  emails.forEach((email, i) => {
+    html += `
+    <div class="email-card" id="ecard${i}" style="${i>0?'display:none':''}">
+      <div class="email-header">
+        <div class="email-meta">
+          <div class="meta-row"><span class="meta-label">To</span><span class="meta-val">${esc(meta.to)}</span></div>
+          <div class="meta-row"><span class="meta-label">Subject</span><span class="meta-val subject">${esc(email.subject)}</span></div>
+        </div>
+        <div class="email-actions">
+          <button class="action-btn" onclick="copyEmail(${i})">Copy</button>
+          <button class="action-btn primary" onclick="openGmail(${i})">Open in Gmail ↗</button>
+        </div>
+      </div>
+      <div class="email-body" id="ebody${i}">${esc(email.body)}</div>
+    </div>`;
+  });
+
+  panel.innerHTML = html;
+}
+
+function switchVariant(idx){
+  currentEmails.forEach((_,i)=>{
+    document.getElementById('ecard'+i).style.display = i===idx?'':'none';
+    const tab = document.getElementById('vtab'+i);
+    if(tab) tab.className = 'var-tab'+(i===idx?' active':'');
+  });
+  activeVariant = idx;
+}
+
+function copyEmail(idx){
+  const email = currentEmails[idx];
+  const text = `Subject: ${email.subject}\n\n${email.body}`;
+  navigator.clipboard.writeText(text).then(()=>showToast('Copied to clipboard'));
+}
+
+function openGmail(idx){
+  const email = currentEmails[idx];
+  const url = `https://mail.google.com/mail/?view=cm&su=${encodeURIComponent(email.subject)}&body=${encodeURIComponent(email.body)}`;
+  window.open(url,'_blank');
+}
+
+function renderHistory(){
+  if(history.length === 0){ document.getElementById('historySection').style.display='none'; return; }
+  document.getElementById('historySection').style.display='block';
+  document.getElementById('historyList').innerHTML = history.map(h => `
+    <div class="history-item" onclick="loadHistory('${h.id}')">
+      <div>
+        <div class="hist-to">${esc(h.to)}${h.role ? ' · ' + esc(h.role) : ''}</div>
+        <div class="hist-sub">${esc(h.subject)}</div>
+      </div>
+      <div class="hist-time">${h.time}</div>
+    </div>`).join('');
+}
+
+function loadHistory(id){
+  const entry = history.find(h=>h.id==id);
+  if(!entry) return;
+  currentEmails = entry.emails;
+  activeVariant = 0;
+  showEmails(entry.emails, {to: entry.to + (entry.role ? ` · ${entry.role}` : ''), purpose:''});
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+
+function esc(s){ const d=document.createElement('div');d.textContent=s;return d.innerHTML; }
+
+renderHistory();
+</script>
+</body>
+</html>
